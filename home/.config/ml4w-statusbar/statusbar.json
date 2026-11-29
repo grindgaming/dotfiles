@@ -22,7 +22,8 @@
       "updates",
       "powerprofile",
       "systemtray",
-      "power"
+      "power",
+      "sidebar"
     ]
   }
 }

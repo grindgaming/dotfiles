@@ -295,6 +295,7 @@ PanelWindow {
     }
     Component { id: cLogo;       Ml4wLogoModule {} }
     Component { id: cPower;      PowerModule {} }
+    Component { id: cSidebar;    SidebarModule {} }
     Component { id: cVolume;     VolumeModule {} }
     Component { id: cBacklight; BacklightModule {} }
     Component {
@@ -354,6 +355,7 @@ PanelWindow {
         "systemtray": cSystemTray,
         "logo":       cLogo,
         "power":      cPower,
+        "sidebar":    cSidebar,
         "updates":      cUpdates,
         "volume":       cVolume,
         "backlight": cBacklight,
