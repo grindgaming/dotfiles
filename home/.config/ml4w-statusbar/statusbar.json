@@ -7,14 +7,14 @@
   "modules": {
     "left": [
       "workspaces",
-      "backlight"
+      "backlight",
+      "cputemp",
+      "battery"
     ],
     "center": [
       "clock"
     ],
     "right": [
-      "cputemp",
-      "battery",
       "volume",
       "wifi",
       "vpn",
