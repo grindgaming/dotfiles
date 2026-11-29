@@ -116,40 +116,68 @@ SETTINGS=$HOME/.config/ml4w/settings
 # Lassen die NVIDIA-dGPU im Leerlauf schlafen; nur mit nvidia-dgpu = off
 NVIDIA_PM_FILES=(modprobe.d/nvidia-pm.conf udev/rules.d/80-nvidia-pm.rules)
 
-# NVIDIA-dGPU deaktivieren: Hyprland und Programme laufen nur auf der AMD-iGPU,
-# die NVIDIA-Karte bleibt schlafen (Start auf der dGPU gezielt mit nvidia-run).
-# Vorgabe ist der gesicherte Wert.
-restore_nvidia() {
-    mkdir -p "$SETTINGS"
-    local value=on
-    if hw_has_gpu nvidia; then
-        if hw_has_gpu amd; then
-            local default=y
-            [[ $(read_list "$SETTINGS/nvidia-dgpu") == on ]] && default=n
-            echo
-            ask "NVIDIA-Karte erkannt. Deaktivieren (schläft dauerhaft, alles läuft auf der AMD-iGPU)?" "$default" \
-                && value=off
-        else
-            info "NVIDIA-Karte erkannt, aber keine AMD-iGPU: bleibt aktiv"
-        fi
-    fi
-    echo "$value" > "$SETTINGS/nvidia-dgpu"
-    [[ $value == off ]] && info "NVIDIA-dGPU: deaktiviert" || info "NVIDIA-dGPU: aktiv"
+# Gesicherter Wert einer Einstellung (Rechnerdatei vor Repo vor aktuellem Stand).
+# Wird gelesen, bevor restore_home die Dateien nach $HOME kopiert.
+saved_setting() {
+    local f
+    for f in "$(host_dir)/home/.config/ml4w/settings/$1" \
+             "$REPO/home/.config/ml4w/settings/$1" "$SETTINGS/$1"; do
+        [[ -f $f ]] && { read_list "$f"; return; }
+    done
 }
 
-# Beauty- oder Performance-Modus. Performance: kein Blur, keine Schatten und kein
-# Live-Wallpaper-Autostart. Beauty: Einstellungen wie im Backup. Vorgabe ist der gesicherte Wert.
+# Alle Rückfragen gleich am Anfang, damit der Rest ohne Eingaben durchläuft.
+# Ergebnisse: RESTORE_NVIDIA (on/off), RESTORE_MODE (performance/beauty), RESTORE_MAINMOD
+RESTORE_NVIDIA=on RESTORE_MODE=beauty RESTORE_MAINMOD=""
+
+# NVIDIA-dGPU deaktivieren: Hyprland und Programme laufen nur auf der AMD-iGPU,
+# die NVIDIA-Karte bleibt schlafen (Start auf der dGPU gezielt mit nvidia-run).
+# Hardwarelast: Performance = kein Blur, keine Schatten und kein Live-Wallpaper-Autostart;
+# Beauty = Einstellungen wie im Backup. Vorgabe jeweils der gesicherte Wert.
+ask_choices() {
+    local default
+    if hw_has_gpu nvidia && hw_has_gpu amd; then
+        default=y
+        [[ $(saved_setting nvidia-dgpu) == on ]] && default=n
+        echo
+        ask "NVIDIA-Karte erkannt. Deaktivieren (schläft dauerhaft, alles läuft auf der AMD-iGPU)?" "$default" \
+            && RESTORE_NVIDIA=off
+    fi
+
+    default=n
+    [[ $(saved_setting hardware-mode) == performance ]] && default=y
+    echo
+    ask "Hardwarelast reduzieren (kein Blur, keine Schatten, kein Live-Wallpaper-Autostart)?" "$default" \
+        && RESTORE_MODE=performance
+
+    if [[ -z $RESTORE_MAINMOD ]] && [[ ${ASSUME_YES:-0} != 1 && -t 0 ]]; then
+        echo
+        echo "Welche Taste soll der Haupt-Modifikator (mainMod) sein?"
+        echo "  1) Alt"
+        echo "  2) Super/Windows (auf Macs: Cmd)"
+        echo "  Enter) beibehalten wie im Backup"
+        read -rp "Auswahl: " RESTORE_MAINMOD
+    fi
+    echo
+    info "Ab hier läuft alles ohne Eingaben (15–40 Min.)."
+}
+
+restore_nvidia() {
+    mkdir -p "$SETTINGS"
+    if hw_has_gpu nvidia && ! hw_has_gpu amd; then
+        info "NVIDIA-Karte erkannt, aber keine AMD-iGPU: bleibt aktiv"
+    fi
+    echo "$RESTORE_NVIDIA" > "$SETTINGS/nvidia-dgpu"
+    [[ $RESTORE_NVIDIA == off ]] && info "NVIDIA-dGPU: deaktiviert" || info "NVIDIA-dGPU: aktiv"
+}
+
 restore_hardware_mode() {
     mkdir -p "$SETTINGS"
-    local default=n
-    [[ $(read_list "$SETTINGS/hardware-mode") == performance ]] && default=y
-    echo
-    if ask "Hardwarelast reduzieren (kein Blur, keine Schatten, kein Live-Wallpaper-Autostart)?" "$default"; then
-        echo performance > "$SETTINGS/hardware-mode"
+    echo "$RESTORE_MODE" > "$SETTINGS/hardware-mode"
+    if [[ $RESTORE_MODE == performance ]]; then
         echo off > "$SETTINGS/live-wallpaper-autostart"
         info "Modus: Performance"
     else
-        echo beauty > "$SETTINGS/hardware-mode"
         info "Modus: Beauty"
     fi
 }
@@ -221,18 +249,10 @@ restore_wallpaper() {
 }
 
 restore_mainmod() {
-    local choice=$1 variant
+    local variant
     local file=$HOME/.config/hypr/conf/keybinding.lua
     [[ -d ${file%/*} ]] || return 0
-    if [[ -z $choice ]] && [[ ${ASSUME_YES:-0} != 1 && -t 0 ]]; then
-        echo
-        echo "Welche Taste soll der Haupt-Modifikator (mainMod) sein?"
-        echo "  1) Alt"
-        echo "  2) Super/Windows (auf Macs: Cmd)"
-        echo "  Enter) beibehalten wie im Backup"
-        read -rp "Auswahl: " choice
-    fi
-    case $choice in
+    case $RESTORE_MAINMOD in
         1|alt)         variant=altMainMod.lua ;;
         2|super|cmd)   variant=superMainMod.lua ;;
         *)             return 0 ;;
@@ -287,19 +307,21 @@ link_cli() {
 }
 
 cmd_restore() {
-    local mainmod="" skip_packages=0
+    local skip_packages=0
     while (( $# )); do
         case $1 in
             -y|--yes)        ASSUME_YES=1 ;;
-            --mainmod)       mainmod=$2; shift ;;
+            --mainmod)       RESTORE_MAINMOD=$2; shift ;;
             --skip-packages) skip_packages=1 ;;
             *) die "Unbekannte Option für restore: $1" ;;
         esac
         shift
     done
     require_user
+    # Einzige Passwortabfrage; danach hält sudo_keepalive die Anmeldung aktiv
     sudo -v || die "sudo wird benötigt."
     sudo_keepalive
+    ask_choices
 
     msg "Stelle Arch Linux Setup wieder her"
     if (( ! skip_packages )); then
@@ -313,7 +335,7 @@ cmd_restore() {
     restore_etc
     restore_machine_files
     restore_wallpaper
-    restore_mainmod "$mainmod"
+    restore_mainmod
     restore_state
     link_cli
 

@@ -33,11 +33,14 @@ Schritt-für-Schritt-Anleitung mit allen Rückfragen und Fehlerbehebung: [WIEDER
 Voraussetzung: ein installiertes Arch (z.B. per `archinstall`) mit Benutzer, `sudo` und Internet.
 
 ```bash
-sudo pacman -Syu --needed git
-git clone https://github.com/grindgaming/dotfiles ~/dotfiles
-~/dotfiles/install.sh                     # fragt nach NVIDIA, Modus und mainMod-Taste
-~/dotfiles/install.sh -y --mainmod super  # ganz ohne Eingaben (Werte aus dem Backup)
+bash <(curl -fsSL https://raw.githubusercontent.com/grindgaming/dotfiles/main/bootstrap.sh)
+# ganz ohne Rückfragen (Werte aus dem Backup):
+bash <(curl -fsSL https://raw.githubusercontent.com/grindgaming/dotfiles/main/bootstrap.sh) -y --mainmod super
 ```
+
+Das sudo-Passwort wird nur einmal ganz am Anfang abgefragt, danach die Fragen (NVIDIA, Modus,
+mainMod-Taste). Ab dann läuft alles ohne Eingaben. Ist das Repo schon geklont, geht auch
+`~/dotfiles/install.sh` (gleiche Optionen).
 
 Ablauf:
 

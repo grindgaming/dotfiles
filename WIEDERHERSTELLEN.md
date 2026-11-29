@@ -156,18 +156,18 @@ sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 
 Danach erneut `ping -c 3 archlinux.org`.
 
-## 4. Git und Repo
+## 4. Git, Repo und Wiederherstellen (ein Befehl)
 
 ```bash
-sudo pacman -Syu --needed git
-git clone https://github.com/grindgaming/dotfiles ~/dotfiles
+bash <(curl -fsSL https://raw.githubusercontent.com/grindgaming/dotfiles/main/bootstrap.sh)
 ```
 
-## 5. Wiederherstellen
+Installiert git, klont das Repo nach `~/dotfiles` und startet `install.sh`. Das sudo-Passwort
+wird **nur einmal ganz am Anfang** abgefragt, direkt danach die drei Fragen unten. Danach kann man
+weggehen: Ab „Ab hier läuft alles ohne Eingaben“ kommt keine Rückfrage mehr.
+(Repo schon geklont: `~/dotfiles/install.sh` macht dasselbe.)
 
-```bash
-~/dotfiles/install.sh
-```
+## 5. Ablauf
 
 Dauer 15–40 Min. (AUR-Pakete werden kompiliert). Keine pacman-/yay-Rückfragen; Schlüssel werden
 zuerst aktualisiert, Paketkonflikte (z.B. `pulseaudio`/`pipewire-pulse`) zugunsten des Backups gelöst.
@@ -179,7 +179,7 @@ zuerst aktualisiert, Paketkonflikte (z.B. `pulseaudio`/`pipewire-pulse`) zugunst
 | Hardwarelast reduzieren? | **j** = Performance (kein Blur, keine Schatten, kein Live-Wallpaper-Autostart); **n** = Beauty; **Enter** = wie Backup |
 | mainMod-Taste | **1** Alt, **2** Super, **Enter** = wie Backup |
 
-Ohne Eingaben: `~/dotfiles/install.sh -y --mainmod alt` (oder `super`).
+Ganz ohne Fragen (nur Passwort): an den Befehl aus Schritt 4 ` -y --mainmod alt` (oder `super`) anhängen.
 Am Ende Liste fehlgeschlagener Pakete; bei **„System wiederhergestellt! Bitte neu starten.“** → `reboot`.
 
 ## 6. Nach dem Neustart
