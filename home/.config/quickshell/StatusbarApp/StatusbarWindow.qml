@@ -65,6 +65,10 @@ PanelWindow {
     // master for both reads (applySettings) and writes (setEnabled /
     // setAlwaysExpanded).
     property bool overrideExists: false
+    // Erst true, wenn feststeht, ob die Override-Datei existiert. Vorher würde
+    // applySettings die Standard-Modulliste setzen und die Module gleich danach
+    // ein zweites Mal bauen (doppelte IpcHandler).
+    property bool overrideChecked: false
 
     // User override / master file. When it loads it becomes the source of truth;
     // when it is absent (loadFailed) the shipped file takes over. printErrors is
@@ -76,8 +80,8 @@ PanelWindow {
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: { root.overrideExists = true; root.applySettings() }
-        onLoadFailed: { root.overrideExists = false; root.applySettings() }
+        onLoaded: { root.overrideExists = true; root.overrideChecked = true; root.applySettings() }
+        onLoadFailed: { root.overrideExists = false; root.overrideChecked = true; root.applySettings() }
     }
 
     // Shipped fallback holding the dynamic state (enabled / alwaysExpanded), used
@@ -151,11 +155,29 @@ PanelWindow {
     // switch writes the master file) so the merge does not depend on the FileView
     // buffer having refreshed yet.
     function applySettings(masterText): void {
+        if (!root.overrideChecked)
+            return
         let merged = JSON.parse(JSON.stringify(root.defaultSettings))
         let text = (masterText !== undefined) ? masterText : root.masterFile().text()
         mergeSettings(merged, text)
         root.settings = merged
+        // Modullisten nur bei echter Änderung neu setzen. Sonst baut jeder
+        // Repeater bei jedem Laden der Einstellungen alle Module neu, und alte
+        // und neue IpcHandler (updates, wifi) existieren kurz gleichzeitig
+        // ("another handler is registered for target ...").
+        for (let side of ["left", "center", "right"]) {
+            let prop = "modules" + side.charAt(0).toUpperCase() + side.slice(1)
+            let list = merged.modules[side] || []
+            if (JSON.stringify(list) !== JSON.stringify(root[prop]))
+                root[prop] = list
+        }
     }
+
+    // Von den Repeatern genutzte Modullisten, leer bis zum ersten applySettings
+    // (damit nicht erst die Standardliste und dann die Datei gebaut wird).
+    property var modulesLeft: []
+    property var modulesCenter: []
+    property var modulesRight: []
 
     // Persist a bar.<key> boolean into the master file and return the updated
     // text. A regex replace is used when the key is already present (so the
@@ -615,7 +637,7 @@ PanelWindow {
 
             Repeater {
                 id: leftRepeater
-                model: root.settings.modules.left
+                model: root.modulesLeft
                 Loader {
                     Layout.alignment: Qt.AlignVCenter
                     sourceComponent: root.moduleComponents[modelData] || null
@@ -634,7 +656,7 @@ PanelWindow {
 
             Repeater {
                 id: centerRepeater
-                model: root.settings.modules.center
+                model: root.modulesCenter
                 Loader {
                     Layout.alignment: Qt.AlignVCenter
                     sourceComponent: root.moduleComponents[modelData] || null
@@ -663,7 +685,7 @@ PanelWindow {
 
             Repeater {
                 id: rightRepeater
-                model: root.settings.modules.right
+                model: root.modulesRight
                 Loader {
                     Layout.alignment: Qt.AlignVCenter
                     sourceComponent: root.moduleComponents[modelData] || null
