@@ -8,6 +8,8 @@
 #   transparenz.sh on|off   fest setzen
 
 flag="$HOME/.cache/ml4w/hyprland-dotfiles/transparenz-aus"
+# kitty has its own background_opacity; kitty.conf includes this file
+kittyconf="$HOME/.cache/ml4w/hyprland-dotfiles/kitty-transparenz.conf"
 mkdir -p "$(dirname "$flag")"
 
 source "$HOME/.config/ml4w/scripts/ml4w-notification-handler"
@@ -19,11 +21,14 @@ case "${1:-toggle}" in
 esac
 
 if [ "$ziel" = on ]; then
-  rm -f "$flag"
+  rm -f "$flag" "$kittyconf"
   hyprctl reload >/dev/null
+  pkill -USR1 -x kitty    # kitty: reload config
   notify_user --a "System" --i "view-reveal" --s "Transparenz an" --m "Blur und Opacity wie vorher."
 else
   touch "$flag"
+  echo "background_opacity 1.0" > "$kittyconf"
   hyprctl reload >/dev/null
+  pkill -USR1 -x kitty    # kitty: reload config
   notify_user --a "System" --i "view-conceal" --s "Transparenz aus" --m "Kein Blur, Fenster voll deckend."
 fi
