@@ -1,3 +1,5 @@
+cyberghostvpn
+kora-icon-theme
 mpvpaper
 rustdesk-bin
 yay

@@ -71,11 +71,13 @@ polkit-kde-agent
 power-profiles-daemon
 python-pip
 python-pipx
+qalculate-gtk
 qt5-wayland
 qt6-virtualkeyboard
 qt6-wayland
 qt6ct
 quickshell
+reflector
 remmina
 rofi
 rsync
@@ -89,6 +91,7 @@ steam
 sudo
 swaync
 syncthing
+systemd-resolvconf
 tailscale
 tesseract
 tesseract-data-eng
@@ -105,6 +108,7 @@ vlc
 waybar
 wev
 wget
+wireguard-tools
 wireplumber
 woff2-font-awesome
 wofi
