@@ -335,6 +335,16 @@ PanelWindow {
         }
     }
 
+    // True while the Bluetooth panel is open; keeps the pill expanded.
+    property bool bluetoothMenuOpen: false
+    Component {
+        id: cBluetooth
+        BluetoothModule {
+            ipcEnabled: root.primary
+            Binding { target: root; property: "bluetoothMenuOpen"; value: menuOpen }
+        }
+    }
+
     readonly property var moduleComponents: ({
         "terminal":   cTerminal,
         "workspaces": cWorkspaces,
@@ -351,7 +361,8 @@ PanelWindow {
         "powerprofile": cPowerProfile,
         "vpn":          cVpn,
         "cputemp":      cCpuTemp,
-        "wifi":         cWifi
+        "wifi":         cWifi,
+        "bluetooth":    cBluetooth
     })
 
     // --- KEYBOARD NAVIGATION ---
@@ -511,7 +522,7 @@ PanelWindow {
 
         // Collapsed = sized to content, Expanded = fixed width.
         property bool expanded: hoverHandler.hovered || root.barExpanded
-            || root.alwaysExpanded || root.trayMenuOpen || root.wifiMenuOpen
+            || root.alwaysExpanded || root.trayMenuOpen || root.wifiMenuOpen || root.bluetoothMenuOpen
         // 0 in the settings file means "hug the center content".
         property real collapsedWidth: root.settings.pill.collapsedWidth > 0
             ? root.settings.pill.collapsedWidth

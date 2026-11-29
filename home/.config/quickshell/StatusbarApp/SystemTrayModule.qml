@@ -12,7 +12,13 @@ RowLayout {
     // hides this Loader and the RowLayout doesn't reserve spacing around an
     // empty, zero-width module (which otherwise leaves a doubled gap next to
     // its neighbours).
-    readonly property bool collapsed: SystemTray.items.values.length === 0
+    readonly property bool collapsed: shownItems.length === 0
+
+    // Tray icons replaced by own modules: blueman (BluetoothModule; the
+    // applet keeps running as pairing agent) and nm-applet (WifiModule).
+    readonly property var hiddenIds: ["blueman", "nm-applet"]
+    readonly property var shownItems: SystemTray.items.values.filter(i =>
+        !hiddenIds.some(h => (i.id || "").toLowerCase().indexOf(h) !== -1))
 
     // True while any tray context menu is open. The bar pins itself expanded
     // while this is set: the tray lives in the right area, which is only
@@ -23,7 +29,7 @@ RowLayout {
     readonly property bool menuOpen: openMenuCount > 0
 
     Repeater {
-        model: SystemTray.items
+        model: tray.shownItems
 
         delegate: MouseArea {
             id: trayItem
