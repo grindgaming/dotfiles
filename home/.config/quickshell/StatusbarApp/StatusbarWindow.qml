@@ -293,6 +293,11 @@ PanelWindow {
         }
     }
     Component { id: cPowerProfile; PowerProfileModule {} }
+    // Eigenes Modul: CPU-Temperatur (CpuTempModule.qml)
+    Component {
+        id: cCpuTemp
+        CpuTempModule { onCollapsedChanged: Qt.callLater(root.rebuildNavItems) }
+    }
     // Eigenes Modul: CyberGhost-VPN-Knopf (VpnModule.qml)
     Component {
         id: cVpn
@@ -323,6 +328,7 @@ PanelWindow {
         "battery":      cBattery,
         "powerprofile": cPowerProfile,
         "vpn":          cVpn,
+        "cputemp":      cCpuTemp,
         "wifi":         cWifi
     })
 

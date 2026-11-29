@@ -13,6 +13,7 @@
       "clock"
     ],
     "right": [
+      "cputemp",
       "battery",
       "volume",
       "wifi",
