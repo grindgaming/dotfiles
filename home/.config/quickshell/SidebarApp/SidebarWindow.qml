@@ -415,10 +415,21 @@ PanelWindow {
                             }
                         }
 
-                        // BRIGHTNESS SLIDER
+                        // BRIGHTNESS SLIDER (nur mit regelbarem Display, siehe /sys/class/backlight)
                         RowLayout {
+                            id: brightnessRow
+                            property bool hasBacklight: false
+                            visible: hasBacklight
                             Layout.fillWidth: true
                             spacing: 15
+
+                            Process {
+                                command: ["sh", "-c", "ls /sys/class/backlight 2>/dev/null | head -n1"]
+                                running: true
+                                stdout: StdioCollector {
+                                    onStreamFinished: brightnessRow.hasBacklight = this.text.trim().length > 0
+                                }
+                            }
 
                             Image {
                                 source: "../shared/icons/brightness.svg"

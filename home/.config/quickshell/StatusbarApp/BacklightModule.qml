@@ -5,15 +5,29 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import qs.CustomTheme
 
+// Helligkeit des eingebauten Bildschirms. Rechner ohne regelbares Display
+// (kein Eintrag in /sys/class/backlight, z. B. Desktop mit externem Monitor)
+// blenden das Modul aus.
 Rectangle {
     id: backlight
     property int percent: 0
     property bool focused: false
+    property bool hasBacklight: false
+    readonly property bool collapsed: !hasBacklight
+
+    Process {
+        id: detectProc
+        command: ["sh", "-c", "ls /sys/class/backlight 2>/dev/null | head -n1"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: backlight.hasBacklight = this.text.trim().length > 0
+        }
+    }
 
     Process {
         id: brightProc
         command: ["sh", "-c", "brightnessctl -m | awk -F, '{print $4}' | tr -d '%'; while inotifywait -qq -e modify /sys/class/backlight/*/brightness; do brightnessctl -m | awk -F, '{print $4}' | tr -d '%'; done"]
-        running: true
+        running: backlight.hasBacklight
         stdout: SplitParser {
             onRead: data => {
                 let val = parseInt(data.trim())
@@ -28,7 +42,8 @@ Rectangle {
     }
 
     readonly property bool active: mouseArea.containsMouse || backlight.focused
-    implicitWidth: row.implicitWidth + 6
+    visible: hasBacklight
+    implicitWidth: hasBacklight ? row.implicitWidth + 6 : 0
     implicitHeight: 30
     radius: 15
     color: active ? Theme.primary : "transparent"
