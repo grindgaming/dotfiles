@@ -920,6 +920,33 @@ PanelWindow {
                         }
                     }
 
+                    // --- TRANSPARENZ (Blur + Opacity) ---
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "Transparenz"; color: Theme.primary; font.family: Theme.fontFamily; font.pixelSize: 16 }
+                        Item { Layout.fillWidth: true }
+                        ML4WSwitch {
+                            id: transparenzSwitch
+                            property bool ready: false
+                            Process {
+                                command: ["bash", "-c", "test -f ~/.cache/ml4w/hyprland-dotfiles/transparenz-aus && echo 0 || echo 1"]
+                                running: root.isOpen
+                                stdout: StdioCollector {
+                                    onStreamFinished: {
+                                        transparenzSwitch.checked = (this.text.trim() === "1")
+                                        transparenzSwitch.ready = true
+                                    }
+                                }
+                            }
+                            onClicked: {
+                                if (!ready) return;
+                                // Absolute command matching the switch's new position
+                                Quickshell.execDetached(["bash", "-c", Quickshell.env("HOME") + "/.config/hypr/scripts/transparenz.sh " + (checked ? "on" : "off")])
+                            }
+                        }
+                        Item { implicitWidth: 28 }
+                    }
+
                     // --- GAMEMODE ---
                     RowLayout {
                         Layout.fillWidth: true

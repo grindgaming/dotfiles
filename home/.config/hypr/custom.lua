@@ -99,3 +99,19 @@ hl.window_rule({
     no_blur = true,
     opacity = "1.0 override",
 })
+
+-- Transparency switch (Quickshell sidebar, scripts/transparenz.sh): while the
+-- flag exists, no blur and fully opaque windows. Removing the flag and
+-- reloading restores the values above.
+local transparenz_flag = io.open(os.getenv("HOME") .. "/.cache/ml4w/hyprland-dotfiles/transparenz-aus", "r")
+if transparenz_flag then
+    transparenz_flag:close()
+    hl.config({
+        decoration = {
+            blur = { enabled = false },
+            active_opacity = 1.0,
+            inactive_opacity = 1.0,
+            fullscreen_opacity = 1.0,
+        },
+    })
+end

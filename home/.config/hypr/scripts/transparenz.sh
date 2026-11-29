@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Transparenz (Blur + Fenster-Opacity) aus- bzw. wieder einschalten.
+# Zustand: Flag-Datei im Cache (bewusst nicht in ~/.config/ml4w/settings,
+# damit "dotfiles sync" den Schalter nicht auf andere Rechner überträgt).
+# custom.lua liest das Flag bei jedem Laden; "hyprctl reload" stellt beim
+# Einschalten die vorherigen Werte aus der Konfiguration wieder her.
+#   transparenz.sh          umschalten
+#   transparenz.sh on|off   fest setzen
+
+flag="$HOME/.cache/ml4w/hyprland-dotfiles/transparenz-aus"
+mkdir -p "$(dirname "$flag")"
+
+source "$HOME/.config/ml4w/scripts/ml4w-notification-handler"
+
+case "${1:-toggle}" in
+  on)  ziel=on ;;
+  off) ziel=off ;;
+  *)   [ -f "$flag" ] && ziel=on || ziel=off ;;
+esac
+
+if [ "$ziel" = on ]; then
+  rm -f "$flag"
+  hyprctl reload >/dev/null
+  notify_user --a "System" --i "view-reveal" --s "Transparenz an" --m "Blur und Opacity wie vorher."
+else
+  touch "$flag"
+  hyprctl reload >/dev/null
+  notify_user --a "System" --i "view-conceal" --s "Transparenz aus" --m "Kein Blur, Fenster voll deckend."
+fi
