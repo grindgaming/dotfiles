@@ -1,2 +1,3 @@
 mpvpaper
+rustdesk-bin
 yay

@@ -1,7 +1,7 @@
 [Unit]
-Description=dotfiles: Rechner über GitHub abgleichen
+Description=dotfiles: Systemzustand nach GitHub sichern
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/dotfiles sync
+ExecStart=%h/.local/bin/dotfiles backup

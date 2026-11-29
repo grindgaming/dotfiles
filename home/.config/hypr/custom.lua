@@ -76,7 +76,7 @@ end
 -- Slightly more see-through windows.
 hl.config({
     decoration = {
-        active_opacity = 0.85,
+        active_opacity = 0.75,
         inactive_opacity = 0.65,
     },
 })
@@ -91,11 +91,3 @@ if setting("hardware-mode", "beauty") == "performance" then
         },
     })
 end
-
--- Firefox: fully opaque and no blur while it is the focused window.
-hl.window_rule({
-    name = "firefox-no-blur-focused",
-    match = { class = "firefox", focus = true },
-    no_blur = true,
-    opacity = "1.0 override",
-})
