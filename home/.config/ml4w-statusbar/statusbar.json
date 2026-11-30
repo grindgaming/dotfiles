@@ -17,6 +17,7 @@
     "right": [
       "volume",
       "wifi",
+      "lan",
       "bluetooth",
       "vpn",
       "updates",

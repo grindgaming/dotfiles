@@ -332,8 +332,15 @@ PanelWindow {
         id: cWifi
         WifiModule {
             ipcEnabled: root.primary
+            onCollapsedChanged: Qt.callLater(root.rebuildNavItems)
             Binding { target: root; property: "wifiMenuOpen"; value: menuOpen }
         }
+    }
+
+    // Eigenes Modul: LAN-Status (LanModule.qml), Gegenstück zum Wi-Fi-Modul
+    Component {
+        id: cLan
+        LanModule { onCollapsedChanged: Qt.callLater(root.rebuildNavItems) }
     }
 
     // True while the Bluetooth panel is open; keeps the pill expanded.
@@ -364,6 +371,7 @@ PanelWindow {
         "vpn":          cVpn,
         "cputemp":      cCpuTemp,
         "wifi":         cWifi,
+        "lan":          cLan,
         "bluetooth":    cBluetooth
     })
 

@@ -23,6 +23,8 @@ Rectangle {
     property var networks: []          // [{ ssid, signal, secure, security, inUse, known }]
     property var knownNames: []        // saved wifi connection profile names
     property bool scanning: false
+    property bool hasWifiDevice: true  // false on machines without a Wi-Fi adapter
+    property bool wired: false         // an Ethernet device is connected
 
     // ---- UI state ----
     property bool menuOpen: false
@@ -33,6 +35,10 @@ Rectangle {
     property bool statusError: false
 
     readonly property bool connected: activeSsid !== ""
+    // Hidden without a Wi-Fi adapter, and while on LAN without Wi-Fi in use;
+    // the LAN module (LanModule.qml) shows the network state instead.
+    readonly property bool collapsed: !hasWifiDevice || (wired && !connected)
+    onVisibleChanged: if (!visible) menuOpen = false
     readonly property bool active: mouseArea.containsMouse || focused || menuOpen
 
     function iconFor(signal, on, conn) {
@@ -62,9 +68,24 @@ Rectangle {
     }
 
     function parseState(text) {
-        let sections = text.split("\n---\n")
-        if (sections.length < 3) return
+        // Sections are separated by "---" lines; a section may be empty
+        // (no Wi-Fi adapter → empty network list), so split line by line.
+        let sections = [""]
+        for (let l of text.split("\n")) {
+            if (l === "---") sections.push("")
+            else sections[sections.length - 1] += l + "\n"
+        }
+        if (sections.length < 4) return
         wifi.radioOn = sections[0].trim() === "enabled"
+
+        let hasWifi = false, wired = false
+        for (let l of sections[3].split("\n")) {
+            let f = splitTerse(l)           // TYPE, STATE
+            if (f[0] === "wifi") hasWifi = true
+            if (f[0] === "ethernet" && (f[1] || "").startsWith("connected")) wired = true
+        }
+        wifi.hasWifiDevice = hasWifi
+        wifi.wired = wired
 
         let known = []
         for (let l of sections[1].split("\n")) {
@@ -185,7 +206,8 @@ Rectangle {
         id: stateProc
         command: ["sh", "-c",
             "nmcli -t -f WIFI g; echo ---; nmcli -t -f NAME,TYPE con show; echo ---; "
-            + "nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan no"]
+            + "nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan no; echo ---; "
+            + "nmcli -t -f TYPE,STATE dev"]
         stdout: StdioCollector { onStreamFinished: wifi.parseState(text) }
     }
 
@@ -229,7 +251,8 @@ Rectangle {
     // ==========================================
     // BAR ICON
     // ==========================================
-    implicitWidth: 30
+    visible: !collapsed
+    implicitWidth: collapsed ? 0 : 30
     implicitHeight: 30
     radius: 15
     color: active ? Theme.primary : "transparent"
