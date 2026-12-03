@@ -86,6 +86,8 @@ rust
 sddm
 slurp
 smartmontools
+snap-pac
+snapper
 steam
 sudo
 swaync
