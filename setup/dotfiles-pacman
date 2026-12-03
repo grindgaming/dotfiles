@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# /usr/local/bin/dotfiles-pacman – pacman für den unbeaufsichtigten dotfiles-Paketabgleich.
+# Wird per sudo-Regel ohne Passwort aufgerufen (setup/pakete-automatik.sh).
+# Erlaubt: installieren (-S ohne Update), Paketdateien (-U, für AUR), -D, entfernen (-R), -Q, -T.
+# Verboten: Systemupdate/Datenbank-Refresh (-Sy, -Su), Cache leeren, andere Wurzel-/Konfigpfade.
+# Hinweis: -U installiert beliebige Paketdateien; die Regel ist damit root-gleichwertig für den
+# Benutzer. Sie verhindert Versehen (z.B. unbeaufsichtigtes Systemupdate), nicht Missbrauch.
+set -euo pipefail
+export PATH=/usr/bin:/bin
+op=
+for a in "$@"; do
+    case $a in
+        --) break ;;
+        --sysupgrade|--refresh|--clean|--root|--root=*|--dbpath|--dbpath=*|--sysroot|--sysroot=*|\
+        --hookdir|--hookdir=*|--gpgdir|--gpgdir=*|--cachedir|--cachedir=*|--logfile|--logfile=*|\
+        --overwrite|--overwrite=*|--dbonly|--nodeps|-d|-dd)
+            echo "dotfiles-pacman: Option nicht erlaubt: $a" >&2; exit 2 ;;
+        --config=*) [[ $a == --config=/etc/pacman.conf ]] || { echo "dotfiles-pacman: nur /etc/pacman.conf" >&2; exit 2; } ;;
+        --*) ;;
+        -[A-Za-z]*)
+            if [[ -z $op ]]; then
+                op=${a:1:1}
+                [[ $op =~ ^[SUDRQT]$ ]] || { echo "dotfiles-pacman: Operation -$op nicht erlaubt" >&2; exit 2; }
+            fi
+            if [[ $op == S && ${a:1} =~ [yuc] ]]; then
+                echo "dotfiles-pacman: kein Update/Refresh/Clean (-Sy/-Su/-Sc)" >&2; exit 2
+            fi ;;
+    esac
+done
+# --config mit getrenntem Wert prüfen
+prev=
+for a in "$@"; do
+    [[ $prev == --config && $a != /etc/pacman.conf ]] && { echo "dotfiles-pacman: nur /etc/pacman.conf" >&2; exit 2; }
+    [[ $a == -- ]] && break
+    prev=$a
+done
+[[ -n $op ]] || { echo "dotfiles-pacman: keine Operation" >&2; exit 2; }
+exec /usr/bin/pacman "$@"

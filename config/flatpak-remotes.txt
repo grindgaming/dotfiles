@@ -1,0 +1,3 @@
+# Flatpak-Quellen (Benutzer), die vor dem Installieren angelegt werden: Name URL
+flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+GeForceNOW https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo

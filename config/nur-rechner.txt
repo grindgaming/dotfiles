@@ -1,0 +1,9 @@
+# Reguläre Ausdrücke (grep -E) für Pakete, die nur auf dem Rechner bleiben, auf dem sie
+# installiert sind: sie stehen in hosts/<rechner>/packages/, werden aber nicht verteilt.
+# Für Pakete, die am Systemaufbau hängen (Bootloader). Hardware-Treiber: hardware-packages.txt.
+
+^grub$
+^os-prober$
+^limine$
+^refind$
+^efibootmgr$

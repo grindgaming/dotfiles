@@ -20,6 +20,7 @@ source "$REPO/lib/hardware.sh"
 source "$REPO/lib/backup.sh"
 source "$REPO/lib/restore.sh"
 source "$REPO/lib/sync.sh"
+source "$REPO/lib/pakete.sh"
 
 usage() {
     cat <<EOF
@@ -36,18 +37,16 @@ Befehle:
   sync                Rechner abgleichen: sichern, holen, anwenden, pushen (Zweig main)
       --uebernehmen     erstes Einrichten: Repo-Stand ohne eigenes Backup übernehmen
   status              Unterschiede zwischen System und letztem Backup anzeigen
+  pakete              Pakete jetzt abgleichen (auch kürzlich Fehlgeschlagenes erneut)
+  entfernen <paket>   hier deinstallieren und auf allen Rechnern entfernen lassen
+  installieren <paket> installieren und von der Entfernt-Liste nehmen
   hardware            erkannte Hardware und passende Treiber-Pakete anzeigen
   autobackup on|off   stündlicher automatischer Sync (systemd-Timer)
 EOF
 }
 
 cmd_status() {
-    msg "Pakete installiert, aber nicht im Backup"
-    comm -23 <(pacman -Qqe | filter_hw | grep -v -- '-debug$' | sort -u) \
-             <(cat "$REPO/packages/pacman.txt" "$REPO/packages/aur.txt" | sort -u) | sed 's/^/    /'
-    msg "Pakete im Backup, aber nicht installiert"
-    comm -13 <(pacman -Qq | sort -u) \
-             <(cat "$REPO/packages/pacman.txt" "$REPO/packages/aur.txt" | sort -u) | sed 's/^/    /'
+    pakete_status
     msg "Repo"
     git -C "$REPO" status --short --branch
 }
@@ -107,6 +106,9 @@ case $command in
     restore)    cmd_restore "$@" ;;
     sync)       cmd_sync "$@" ;;
     status)     cmd_status ;;
+    pakete)     cmd_pakete ;;
+    entfernen)  cmd_entfernen "$@" ;;
+    installieren) cmd_installieren "$@" ;;
     hardware)   cmd_hardware ;;
     autobackup) cmd_autobackup "$@" ;;
     help|-h|--help) usage ;;

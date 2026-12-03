@@ -3,7 +3,8 @@
 # Ablauf: eigene Änderungen sichern (Commit) → Änderungen der anderen Rechner holen
 # (git pull --rebase) → in $HOME anwenden (inkl. Löschungen) → Oberfläche neu laden → pushen.
 # Hardware-Dateien (config/host.txt) bleiben je Rechner unter hosts/<rechner>/.
-# Pakete werden nie automatisch installiert (sudo), fehlende nur gemeldet.
+# Pakete: Abgleich mit den anderen Rechnern (lib/pakete.sh), unbeaufsichtigt nur mit
+# eingerichteter sudo-Regel (setup/pakete-automatik.sh), sonst nur Meldung.
 
 sync_notify() {
     # $1 = low|normal|critical, $2 = Titel, $3 = Text
@@ -60,19 +61,6 @@ sync_reload() {
     fi
 }
 
-# Pakete aus der gemeinsamen Liste, die hier fehlen, nur melden
-sync_missing_packages() {
-    local missing
-    # pacman -T berücksichtigt "provides" (z.B. yay-bin erfüllt yay)
-    missing=$(cat "$REPO/packages/pacman.txt" "$REPO/packages/aur.txt" 2>/dev/null \
-        | filter_hw | sort -u | xargs -r pacman -T || true)
-    [[ -n $missing ]] || return 0
-    warn "Auf diesem Rechner fehlen Pakete der anderen Rechner:"
-    sed 's/^/    /' <<<"$missing"
-    info "Installieren: yay -S --needed $(tr '\n' ' ' <<<"$missing")"
-    sync_notify normal "dotfiles: Pakete fehlen" "$(wc -l <<<"$missing") Pakete, siehe: dotfiles status"
-}
-
 cmd_sync() {
     local take=0 before after changed
     while (( $# )); do
@@ -124,7 +112,8 @@ Lösen: cd ~/dotfiles && git pull --rebase origin main"
         fi
     fi
 
-    sync_missing_packages
+    msg "Pakete abgleichen"
+    pakete_abgleich
 
     msg "Nach GitHub pushen"
     git -C "$REPO" push -q origin HEAD:main || die "Push fehlgeschlagen."

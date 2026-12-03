@@ -1,0 +1,2 @@
+# Pakete (und Flatpak-IDs), die auf ALLEN Rechnern entfernt werden.
+# Pflegen mit "dotfiles entfernen <paket>" bzw. "dotfiles installieren <paket>" (nimmt es wieder heraus).

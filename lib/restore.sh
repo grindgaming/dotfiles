@@ -90,10 +90,11 @@ restore_packages() {
     if [[ -s $REPO/packages/flatpak.txt ]]; then
         msg "Flatpaks"
         pac -S --needed flatpak
-        flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-        # shellcheck disable=SC2046
-        flatpak install --user -y --noninteractive flathub $(read_list "$REPO/packages/flatpak.txt") \
-            || warn "Nicht alle Flatpaks konnten installiert werden."
+        flatpak_remotes
+        local app
+        while IFS= read -r app; do
+            flatpak install --user -y --noninteractive "$app" || RESTORE_FAILED+=("$app (Flatpak)")
+        done < <(read_list "$REPO/packages/flatpak.txt")
     fi
 }
 

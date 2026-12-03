@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Von yay als sudo-Ersatz aufgerufen ("yay --sudo"): yay ruft "<sudo> pacman <args>" auf.
+# Leitet nur pacman-Aufrufe an den Root-Helfer weiter (sudo-Regel ohne Passwort).
+[[ ${1##*/} == pacman ]] || { echo "dotfiles-sudo: nur pacman erlaubt" >&2; exit 1; }
+shift
+exec sudo -n /usr/local/bin/dotfiles-pacman "$@"

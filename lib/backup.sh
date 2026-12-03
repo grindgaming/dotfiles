@@ -43,7 +43,8 @@ backup_packages() {
         info "$(wc -l < "$dir/flatpak.txt") Flatpaks"
     fi
     for f in pacman.txt aur.txt flatpak.txt; do
-        union_lists "$REPO/packages/$f" "$REPO"/hosts/*/packages/$f
+        # Ohne rechnerspezifische (config/nur-rechner.txt) und überall entfernte Pakete
+        cat "$REPO"/hosts/*/packages/$f 2>/dev/null | sed '/^$/d' | filter_verteilt | sort -u > "$REPO/packages/$f"
     done
 }
 
