@@ -13,7 +13,6 @@ docker
 docker-compose
 dolphin
 dunst
-efibootmgr
 evtest
 eza
 fastfetch
@@ -26,7 +25,6 @@ git
 gnome-text-editor
 gnome-themes-extra
 grim
-grub
 gum
 gvfs
 gvfs-mtp
