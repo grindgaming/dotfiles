@@ -29,6 +29,8 @@ hl.on("hyprland.start", function ()
     if setting("live-wallpaper-autostart", "on") == "on" then
         hl.exec_cmd("sleep 2 && ~/.config/hypr/scripts/live-wallpaper.sh")
     end
+    -- Systemupdate-Erinnerung: fragt, wenn das letzte Update >= 3 Tage her ist
+    hl.exec_cmd("~/.config/hypr/scripts/system-update.sh --check")
 end)
 
 -- Keep the NVIDIA dGPU asleep: Hyprland and apps use only the AMD iGPU.
