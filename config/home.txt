@@ -41,6 +41,7 @@
 .config/Code/User/snippets
 .config/mimeapps.list
 .local/share/applications
+.local/share/icons/hicolor/scalable/apps/vault-app.svg
 
 # Eigene systemd-User-Units (z.B. das dotfiles-Autobackup)
 .config/systemd/user
