@@ -23,12 +23,17 @@ hl.on("monitor.added", function ()
     hl.exec_cmd("pgrep -x mpvpaper >/dev/null && sleep 2 && ~/.config/hypr/scripts/live-wallpaper.sh")
 end)
 
+-- ssh-agent (systemd-User-Socket) für alle Programme der Sitzung
+hl.env("SSH_AUTH_SOCK", os.getenv("XDG_RUNTIME_DIR") .. "/ssh-agent.socket")
+
 hl.on("hyprland.start", function ()
     hl.exec_cmd("sleep 5 && ~/.config/hypr/scripts/wallpaper-fill.sh")
     -- Video wallpaper on top of awww (see scripts/live-wallpaper.sh)
     if setting("live-wallpaper-autostart", "on") == "on" then
         hl.exec_cmd("sleep 2 && ~/.config/hypr/scripts/live-wallpaper.sh")
     end
+    -- SSH-Schlüssel einmal pro Anmeldung entsperren (ssh-agent.socket, rofi fragt)
+    hl.exec_cmd("~/.config/hypr/scripts/ssh-entsperren.sh")
     -- Systemupdate-Erinnerung: fragt, wenn das letzte Update >= 3 Tage her ist
     hl.exec_cmd("~/.config/hypr/scripts/system-update.sh --check")
 end)

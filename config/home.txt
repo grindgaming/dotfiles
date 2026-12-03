@@ -46,6 +46,7 @@
 
 # Eigene systemd-User-Units (z.B. das dotfiles-Autobackup)
 .config/systemd/user
+.config/environment.d
 
 # Git
 .gitconfig
