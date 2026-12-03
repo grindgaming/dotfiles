@@ -6,6 +6,7 @@ pipewire-pulse.service
 pipewire-pulse.socket
 pipewire.service
 pipewire.socket
+ssh-agent.socket
 syncthing.service
 wireplumber.service
 xdg-user-dirs.service
