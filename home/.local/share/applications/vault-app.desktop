@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Vault-App
+GenericName=Life-Vault (Web-App)
+Comment=Vault-App auf dem VPS öffnen (nur über Tailscale erreichbar)
+Exec=firefox --new-window http://100.124.15.45:8080
+Icon=folder-documents
+Terminal=false
+Categories=Network;Office;
+Keywords=vault;notizen;aufgaben;obsidian;
