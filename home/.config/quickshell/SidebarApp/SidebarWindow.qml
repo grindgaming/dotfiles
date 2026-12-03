@@ -947,6 +947,48 @@ PanelWindow {
                         Item { implicitWidth: 28 }
                     }
 
+                    // --- DIENSTE (CyberGhost, Tailscale, Syncthing, RustDesk) ---
+                    // Backend: ~/.config/hypr/scripts/dienst.sh <dienst> status|on|off
+                    // Zeile ausgeblendet, wenn der Dienst auf diesem Rechner fehlt (status "-").
+                    Repeater {
+                        model: [
+                            { name: "cyberghost", label: "CyberGhost VPN" },
+                            { name: "tailscale",  label: "Tailscale" },
+                            { name: "syncthing",  label: "Syncthing" },
+                            { name: "rustdesk",   label: "RustDesk" }
+                        ]
+                        delegate: RowLayout {
+                            id: dienstRow
+                            required property var modelData
+                            property bool verfuegbar: false
+                            Layout.fillWidth: true
+                            visible: verfuegbar
+                            Text { text: dienstRow.modelData.label; color: Theme.primary; font.family: Theme.fontFamily; font.pixelSize: 16 }
+                            Item { Layout.fillWidth: true }
+                            ML4WSwitch {
+                                id: dienstSwitch
+                                property bool ready: false
+                                Process {
+                                    command: [Quickshell.env("HOME") + "/.config/hypr/scripts/dienst.sh", dienstRow.modelData.name, "status"]
+                                    running: root.isOpen
+                                    stdout: StdioCollector {
+                                        onStreamFinished: {
+                                            const s = this.text.trim()
+                                            dienstRow.verfuegbar = (s === "0" || s === "1")
+                                            dienstSwitch.checked = (s === "1")
+                                            dienstSwitch.ready = true
+                                        }
+                                    }
+                                }
+                                onClicked: {
+                                    if (!ready) return;
+                                    Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/dienst.sh", dienstRow.modelData.name, checked ? "on" : "off"])
+                                }
+                            }
+                            Item { implicitWidth: 28 }
+                        }
+                    }
+
                     // --- FASTFETCH ---
                     RowLayout {
                         Layout.fillWidth: true
