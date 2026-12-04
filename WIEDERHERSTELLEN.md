@@ -1,7 +1,179 @@
 # Wiederherstellen auf einer frischen Arch-Installation
 
-Voraussetzung: Arch installiert (z.B. `archinstall`), neu gestartet, USB-Stick ab.
+Ablauf: Arch-Stick erstellen (0a), davon booten und mit `archinstall` installieren (0b–0d),
+dann ab Schritt 1 die Dotfiles wiederherstellen.
+Arch schon installiert, neu gestartet, USB-Stick ab → direkt weiter mit [Schritt 1](#1-anmelden).
 Repo ist öffentlich, Klonen ohne GitHub-Login.
+
+## 0a. Bootfähigen Arch-Stick erstellen
+
+Brauchst du: USB-Stick ab 2 GB (**wird komplett gelöscht**), ein Rechner mit Internet.
+
+**ISO laden:** https://archlinux.org/download/ → unten bei *HTTP Direct Downloads* einen Spiegel
+aus Germany wählen → `archlinux-JJJJ.MM.TT-x86_64.iso` laden (ca. 1,2 GB). Auf der Download-Seite steht
+die **SHA256**-Prüfsumme; vergleichen (muss genau gleich sein, sonst Datei neu laden):
+
+| System | Prüfsumme anzeigen |
+|---|---|
+| Windows (PowerShell) | `Get-FileHash .\archlinux-*.iso -Algorithm SHA256` |
+| Mac (Terminal) | `shasum -a 256 ~/Downloads/archlinux-*.iso` |
+| Linux | `sha256sum ~/Downloads/archlinux-*.iso` |
+
+### Windows: Rufus (empfohlen)
+
+1. https://rufus.ie → **Rufus Portable** laden, starten (keine Installation).
+2. *Laufwerk*: den USB-Stick wählen (Größe prüfen, nicht die externe Festplatte!).
+3. *Startart* → **AUSWAHL** → die Arch-ISO.
+4. Partitionsschema **GPT**, Zielsystem **UEFI (ohne CSM)**. Alter Rechner ohne UEFI (vor ca. 2012): **MBR / BIOS**.
+5. **START** → Rückfrage *ISO-Abbild- oder DD-Abbild-Modus*: **DD-Abbild-Modus** wählen (für Arch am zuverlässigsten).
+6. Warnung „Daten werden gelöscht“ → OK. Fertig bei grünem Balken *BEREIT*. Windows meldet danach evtl.
+   „Laufwerk formatieren?“ → **Abbrechen** (Stick ist in Ordnung, Windows kann ihn nur nicht lesen).
+
+Alternative: **balenaEtcher** (wie beim Mac).
+
+### Mac: balenaEtcher (empfohlen)
+
+Geht auf Intel- und Apple-Silicon-Macs (den Stick erstellen; **booten** kann Arch nur auf Intel-Macs).
+
+1. https://etcher.balena.io → für macOS laden (Apple Silicon: *arm64*), installieren.
+   Beim ersten Start: Rechtsklick → *Öffnen*, falls macOS warnt.
+2. **Flash from file** → Arch-ISO → **Select target** → USB-Stick → **Flash!** → Mac-Passwort.
+3. Danach meldet macOS „Volume nicht lesbar“ → **Auswerfen** (nicht *Initialisieren*!).
+
+Ohne Zusatzprogramm, im Terminal:
+
+```bash
+diskutil list                              # Stick finden, z.B. /dev/disk4 (external, physical) – Größe prüfen!
+diskutil unmountDisk /dev/disk4
+sudo dd if=$HOME/Downloads/archlinux-JJJJ.MM.TT-x86_64.iso of=/dev/rdisk4 bs=1m status=progress
+diskutil eject /dev/disk4
+```
+
+`rdisk` (mit **r**) ist deutlich schneller. Falsche Nummer = falsche Platte gelöscht, also zweimal prüfen.
+
+### Linux: dd (empfohlen)
+
+```bash
+lsblk                                      # Stick finden, z.B. sdb (Größe prüfen, NICHT sdb1)
+sudo dd bs=4M if=$HOME/Downloads/archlinux-*.iso of=/dev/sdb conv=fsync oflag=direct status=progress
+sync
+```
+
+Partitionen des Sticks vorher nicht einhängen; `of=` ist das ganze Gerät (`/dev/sdb`), keine Partition.
+Mit Oberfläche: **GNOME Disks** (*Laufwerk-Abbild wiederherstellen*), **Impression** oder **balenaEtcher**.
+
+## 0b. Vom Stick booten
+
+1. Stick einstecken, Rechner neu starten und sofort mehrmals die Taste fürs **Bootmenü** drücken:
+
+| Rechner | Taste |
+|---|---|
+| Lenovo (IdeaPad) | **F12**, sonst Novo-Knopf (kleines Loch/Knopf an der Seite) → *Boot Menu* |
+| Dell | F12 |
+| HP | F9 (bzw. Esc → F9) |
+| Asus | F8 bzw. Esc |
+| Acer, MSI | F12 bzw. F11 |
+| Selbstbau / Mainboard | F8, F11 oder F12 (Asus F8, MSI F11, Gigabyte F12, ASRock F11) |
+| Intel-Mac | **Option (⌥)** gedrückt halten → **EFI Boot** (gelbes Symbol) |
+
+2. Im Bootmenü den Stick mit **UEFI** im Namen wählen.
+3. Startet nicht / „Secure Boot Violation“ → ins BIOS/UEFI-Setup (meist **F2** oder **Entf**),
+   **Secure Boot** ausschalten (der Arch-Stick ist nicht signiert), speichern, nochmal.
+4. Arch-Menü → **Arch Linux install medium (x86_64, UEFI)**. Nach ca. 1 Min. erscheint
+   `root@archiso ~ #`. Kein Passwort nötig.
+
+## 0c. Vorbereitung im Live-System
+
+```bash
+loadkeys de-latin1         # deutsche Tastatur (Mac: rechte Option = AltGr, siehe Schritt 2)
+ls /sys/firmware/efi       # Dateien da = UEFI-Modus (gut). „No such file“ = BIOS-Modus → GRUB nehmen (0d)
+```
+
+**Internet ist Pflicht:** `archinstall` lädt alle Pakete aus dem Netz (der Stick enthält nur das
+Live-System, keine Pakete zum Installieren). LAN-Kabel geht meist sofort. WLAN: [WLAN mit iwctl](#wlan-mit-iwctl-live-usb-stick),
+alter MacBook: [Broadcom](#ältere-macbooks-broadcom-wlan). Prüfen:
+
+```bash
+ping -c 3 archlinux.org
+timedatectl                # Uhrzeit ungefähr richtig? (sonst Fehler bei Paket-Signaturen)
+```
+
+Dann:
+
+```bash
+archinstall
+```
+
+Bedienung: Pfeiltasten, **Enter** = auswählen, **/** = in Listen suchen, **Esc** = zurück.
+Leerzeichen = Mehrfachauswahl an/aus. Die Menüpunkte heißen je nach Version leicht anders.
+
+## 0d. archinstall: Einstellungen
+
+Der Reihe nach durchgehen, dann **Install**. Alles nicht Genannte so lassen.
+
+| Menüpunkt | Wählen |
+|---|---|
+| Archinstall language | **Deutsch** (optional, nur Menüsprache) |
+| Locales → Keyboard layout | **de-latin1** |
+| Locales → Locale language | **de_DE.UTF-8** |
+| Locales → Locale encoding | **UTF-8** |
+| Mirrors → Mirror region | **Germany** (mit **/** suchen, Leertaste, Esc) |
+| Disk configuration | siehe [Partitionierung](#partitionierung) |
+| Disk encryption | optional, siehe Partitionierung |
+| Swap | **zram: an** (Standard) |
+| Bootloader | **Systemd-boot**; BIOS-Modus (0c) oder Dualboot: **Grub** |
+| Unified kernel images | aus |
+| Hostname | Rechnername, **klein, ohne Leerzeichen**. Bekannter Rechner: **gleicher Name wie in `hosts/`** (`ideapad`, `trashcan`), dann kommen seine Einstellungen mit. Neuer Rechner: neuer Name. |
+| Root password | setzen, im Bitwarden speichern |
+| User account → Add a user | Benutzername (klein, z.B. `michel`), Passwort, **„Should … be a superuser (sudo)?“ → Yes** |
+| Profile → Type | **Minimal** (Hyprland, SDDM, Treiber usw. installiert später `install.sh`; ein Desktop-Profil hier würde doppelt installieren) |
+| Audio | **Pipewire** |
+| Bluetooth | **Yes**, wenn der Rechner Bluetooth hat |
+| Kernels | **linux** (Standard) |
+| Network configuration | **Use NetworkManager** (wichtig, sonst nach dem Neustart kein Netz, siehe [Kein Internet trotz Kabel](#kein-internet-trotz-kabel)) |
+| Additional packages | `git nano` (+ `broadcom-wl` bei älteren MacBooks) |
+| Optional repositories | **multilib** (optional, aktiviert `install.sh` sonst selbst) |
+| Timezone | **Europe/Berlin** |
+| Automatic time sync (NTP) | **an** |
+
+Mit dem Benutzer als *superuser* legt archinstall die sudo-Rechte selbst an (Gruppe `wheel`).
+Schritt 1 „Kein Benutzer angelegt?“ entfällt dann.
+
+### Partitionierung
+
+**Empfehlung: ganze Platte für Arch**, *Use a best-effort default partition layout*:
+
+1. Platte wählen (Leertaste; Größe/Name prüfen, z.B. `nvme0n1` = interne SSD, **nicht** den Stick).
+   **Alles darauf wird gelöscht.**
+2. Dateisystem: **btrfs**
+3. *Use BTRFS subvolumes with a default structure?* → **Yes**
+4. *Use compression?* → **Yes** (zstd, spart Platz, kostet nichts spürbar)
+5. Separate `/home`? → **No** (bei btrfs regeln das die Subvolumes)
+
+Ergebnis:
+
+| Partition | Größe | Dateisystem | Eingehängt |
+|---|---|---|---|
+| EFI | 1 GiB | FAT32 | `/boot` |
+| Rest | ganze übrige Platte | btrfs (Subvolumes `@`, `@home`, `@log`, `@pkg`, `@.snapshots`) | `/`, `/home` … |
+
+Swap kommt als zram in den Arbeitsspeicher, keine Swap-Partition nötig.
+Einfacher, ohne Snapshots: **ext4** statt btrfs (dann Separate `/home` → No).
+
+**Verschlüsselung** (Disk encryption → LUKS): für **Laptops empfohlen**. Passwort muss bei jedem Start
+eingegeben werden (Tastatur dann evtl. noch US: `z`/`y` vertauscht!), im Bitwarden speichern; vergessen = Daten weg.
+
+**Dualboot mit Windows:** nicht *best-effort* nehmen (löscht Windows). In Windows vorher Platz freimachen
+(Datenträgerverwaltung → Volume verkleinern), dann in archinstall *Manual partitioning*:
+vorhandene EFI-Partition auf `/boot` einhängen, **nicht formatieren**; im freien Bereich eine btrfs-Partition für `/` anlegen.
+Bootloader dann **Grub**. Im Zweifel lieber eine eigene SSD für Arch.
+
+### Installieren und Neustart
+
+1. **Install** → Zusammenfassung prüfen → bestätigen. Dauer 5–15 Min., je nach Internet.
+2. Frage *chroot into installation?* → **No**.
+3. `reboot`, **Stick abziehen**, sobald der Bildschirm schwarz wird.
+4. Ohne Desktop (Profil *Minimal*): Textanmeldung → mit dem **normalen Benutzer** anmelden → weiter mit Schritt 1.
 
 ## 1. Anmelden
 
