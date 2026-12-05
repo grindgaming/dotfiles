@@ -87,6 +87,7 @@ slurp
 smartmontools
 snap-pac
 snapper
+sox
 steam
 sudo
 swaync
