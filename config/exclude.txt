@@ -13,6 +13,9 @@ CachedData/
 *.log
 *.dotfiles-bak
 *.target.wants/
+# systemd-Aktivierungen sind Symlinks (systemctl --user enable), keine Dateien sichern
+*.service.wants/
+/.config/systemd/user/pipewire-session-manager.service
 
 # Geheimnisse – gehören niemals in ein Git-Repo
 .ssh/

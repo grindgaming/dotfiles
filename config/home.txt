@@ -36,6 +36,8 @@
 .config/nvim
 .config/vim
 .config/btop
+# Audio: Bluetooth-Ausgänge haben Vorrang (wireplumber.conf.d/50-bluetooth-vorrang.conf)
+.config/wireplumber
 .config/Code/User/settings.json
 .config/Code/User/keybindings.json
 .config/Code/User/snippets
