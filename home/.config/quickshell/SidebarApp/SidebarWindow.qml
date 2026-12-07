@@ -277,6 +277,15 @@ PanelWindow {
                 }
 
                 Item { Layout.fillWidth: true }
+
+                // Benachrichtigungs-Center (swaync) öffnen; Seitenleiste vorher schließen
+                ActionIcon {
+                    iconSrc: "../shared/icons/bell.svg"
+                    onClicked: {
+                        root.isOpen = false
+                        Quickshell.execDetached(["swaync-client", "-t", "-sw"])
+                    }
+                }
             }
 
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.primary; opacity: 0.3 }
