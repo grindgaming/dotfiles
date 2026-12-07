@@ -99,6 +99,7 @@ tailscale
 tesseract
 tesseract-data-eng
 tmux
+ttf-fira-sans
 ttf-firacode-nerd
 ttf-jetbrains-mono-nerd
 ttf-nerd-fonts-symbols
