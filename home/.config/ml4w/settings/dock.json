@@ -1,6 +1,6 @@
 {
     "dock": {
-        "enabled": true,
+        "enabled": false,
         "autohide": false
     },
     "apps": {
