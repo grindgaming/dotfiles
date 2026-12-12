@@ -296,7 +296,15 @@ PanelWindow {
     Component { id: cLogo;       Ml4wLogoModule {} }
     Component { id: cPower;      PowerModule {} }
     Component { id: cSidebar;    SidebarModule {} }
-    Component { id: cVolume;     VolumeModule {} }
+    // True while the sound panel is open; keeps the pill expanded.
+    property bool volumeMenuOpen: false
+    Component {
+        id: cVolume
+        VolumeModule {
+            ipcEnabled: root.primary
+            Binding { target: root; property: "volumeMenuOpen"; value: menuOpen }
+        }
+    }
     Component { id: cBacklight; BacklightModule {} }
     Component {
         id: cUpdates
@@ -532,7 +540,7 @@ PanelWindow {
 
         // Collapsed = sized to content, Expanded = fixed width.
         property bool expanded: hoverHandler.hovered || root.barExpanded
-            || root.alwaysExpanded || root.trayMenuOpen || root.wifiMenuOpen || root.bluetoothMenuOpen
+            || root.alwaysExpanded || root.trayMenuOpen || root.wifiMenuOpen || root.bluetoothMenuOpen || root.volumeMenuOpen
         // 0 in the settings file means "hug the center content".
         property real collapsedWidth: root.settings.pill.collapsedWidth > 0
             ? root.settings.pill.collapsedWidth
