@@ -43,7 +43,7 @@ Rectangle {
 
     function iconFor(signal, on, conn) {
         if (!on) return "../shared/icons/wifi-off.svg"
-        if (!conn) return "../shared/icons/wifi-zero.svg"
+        if (!conn) return "../shared/icons/wifi-off.svg"   // nicht verbunden: durchgestrichen statt nur Punkt
         if (signal >= 67) return "../shared/icons/wifi.svg"
         if (signal >= 34) return "../shared/icons/wifi-high.svg"
         return "../shared/icons/wifi-low.svg"
