@@ -3,7 +3,7 @@
 # "dotfiles restore" anhand der erkannten Hardware neu gewählt (lib/hardware.sh).
 
 ^(amd|intel)-ucode$
-nvidia
+(^|-)nvidia(-|$)
 ^egl-wayland$
 ^vulkan-(intel|radeon|nouveau)$
 ^lib32-vulkan-(intel|radeon|nouveau)$
