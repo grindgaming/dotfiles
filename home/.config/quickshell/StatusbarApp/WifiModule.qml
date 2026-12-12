@@ -119,7 +119,9 @@ Rectangle {
         list.sort((a, b) => (b.inUse - a.inUse) || (b.known - a.known) || (b.signal - a.signal))
         wifi.activeSsid = actSsid
         wifi.activeSignal = actSig
-        wifi.networks = list
+        // Nicht während der Passworteingabe: Eine neue Liste baut die Zeilen neu auf,
+        // dann wäre das Passwortfeld leer und ohne Fokus (alle 5 s, solange das Fenster offen ist).
+        if (!wifi.pendingSsid) wifi.networks = list
     }
 
     function refresh(): void {
