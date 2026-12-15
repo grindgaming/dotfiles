@@ -120,5 +120,6 @@ wpa_supplicant
 xclip
 xdg-desktop-portal-hyprland
 xdg-utils
+yt-dlp
 zram-generator
 zsh
