@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# YouTube-Transkripte für Claude holen (Timer yt-transkript.timer, alle 5 Min.)
+#
+# Claude auf dem VPS bekommt von YouTube nichts mehr (Bot-Sperre für Server-Adressen). Darum:
+# Links in ~/vault/_machine/youtube/warteschlange.md eintragen (Claude macht das), dieser Rechner
+# holt die Untertitel mit yt-dlp und legt sie als _machine/youtube/<Video-ID>.md ab; Syncthing
+# bringt sie zum VPS. Erledigt = Datei existiert; die Warteschlange selbst wird nie verändert.
+#
+#   yt-transkript            Warteschlange abarbeiten
+#   yt-transkript <URL>      ein Video sofort holen
+
+set -uo pipefail
+VAULT=${VAULT:-$HOME/vault}
+DIR=$VAULT/_machine/youtube
+QUEUE=$DIR/warteschlange.md
+LOG=$DIR/fehler.log
+MAX_VERSUCHE=3
+
+command -v yt-dlp >/dev/null || { echo "yt-dlp fehlt (dotfiles pakete)"; exit 0; }
+[[ -d $DIR ]] || exit 0
+
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/yt-transkript.lock"
+flock -n 9 || exit 0
+
+ids_aus() {  # Video-IDs aus Text (watch?v=, youtu.be/, shorts/, live/)
+    grep -oE '(youtube\.com/(watch\?([^ ]*&)?v=|shorts/|live/)|youtu\.be/)[A-Za-z0-9_-]{11}' \
+        | grep -oE '[A-Za-z0-9_-]{11}$' | awk '!seen[$0]++'
+}
+
+vtt_zu_text() {  # VTT (rollende Auto-Untertitel) -> Fließtext ohne Wiederholungen
+    python3 -I -c '
+import re, sys, textwrap
+zeilen = []
+for line in open(sys.argv[1], encoding="utf-8"):
+    line = line.strip()
+    if not line or "-->" in line or line.startswith(("WEBVTT", "Kind:", "Language:", "NOTE")) or line.isdigit():
+        continue
+    line = re.sub(r"<[^>]+>", "", line).strip()
+    if line and (not zeilen or zeilen[-1] != line):
+        zeilen.append(line)
+text = []
+for z in zeilen:
+    if text and z.startswith(text[-1]):
+        text[-1] = z
+    elif not text or z not in text[-1]:
+        text.append(z)
+print(textwrap.fill(" ".join(text), 100))
+' "$1"
+}
+
+holen() {
+    local id=$1 tmp vtt="" titel="" kanal="" datum="" sprache ziel
+    ziel=$DIR/$id.md
+    [[ -e $ziel ]] && return 0
+    local versuche
+    versuche=$(grep -c "^$id " "$LOG" 2>/dev/null)
+    (( ${versuche:-0} >= MAX_VERSUCHE )) && return 0
+    tmp=$(mktemp -d)
+    # erst Deutsch (Original oder automatisch übersetzt), sonst Englisch
+    for sprache in de en; do
+        yt-dlp --quiet --no-warnings --skip-download --write-subs --write-auto-subs \
+            --sub-langs "$sprache" --sub-format vtt \
+            --print-to-file "%(title)s	%(channel)s	%(upload_date)s" "$tmp/meta.txt" \
+            -o "$tmp/%(id)s.%(ext)s" "https://www.youtube.com/watch?v=$id" 2>"$tmp/err.txt"
+        vtt=$(find "$tmp" -name '*.vtt' | head -n1)
+        [[ -n $vtt ]] && break
+    done
+    if [[ -z $vtt ]]; then
+        echo "$id $(date '+%F %T') $(hostname 2>/dev/null || cat /etc/hostname): $(tail -n1 "$tmp/err.txt" 2>/dev/null || echo 'keine Untertitel')" >>"$LOG"
+        rm -rf "$tmp"
+        return 1
+    fi
+    IFS=$'\t' read -r titel kanal datum <"$tmp/meta.txt" 2>/dev/null || true
+    {
+        echo "---"
+        echo "quelle: https://www.youtube.com/watch?v=$id"
+        printf 'titel: "%s"\n' "${titel//\"/\'}"
+        printf 'kanal: "%s"\n' "${kanal//\"/\'}"
+        [[ -n ${datum:-} ]] && echo "veroeffentlicht: \"${datum:0:4}-${datum:4:2}-${datum:6:2}\""
+        echo "sprache: $sprache"
+        echo "abgerufen: \"$(date +%F)\""
+        echo "---"
+        echo
+        vtt_zu_text "$vtt"
+    } >"$tmp/out.md"
+    mv "$tmp/out.md" "$ziel.tmp" && mv "$ziel.tmp" "$ziel"
+    rm -rf "$tmp"
+    echo "Transkript: $ziel"
+}
+
+if (( $# )); then
+    printf '%s\n' "$@" | ids_aus | while read -r id; do holen "$id"; done
+else
+    [[ -f $QUEUE ]] || exit 0
+    ids_aus <"$QUEUE" | while read -r id; do holen "$id"; done
+fi
+exit 0

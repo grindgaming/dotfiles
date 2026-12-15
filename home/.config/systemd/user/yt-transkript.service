@@ -1,0 +1,8 @@
+[Unit]
+Description=YouTube-Transkripte aus der Vault-Warteschlange holen
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/yt-transkript
+Nice=10
