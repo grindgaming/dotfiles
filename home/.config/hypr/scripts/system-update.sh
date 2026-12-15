@@ -3,10 +3,12 @@
 #
 #   system-update.sh --check  beim Anmelden: liegt das letzte Systemupdate mindestens
 #                             UPDATE_TAGE (3) Tage zurück, öffnet sich ein Terminal mit --run
-#   system-update.sh --run    Arch-News seit dem letzten Update zeigen, fragen, dann
-#                             yay -Syu (offiziell + AUR) und dotfiles pakete
+#   system-update.sh --run    Arch-News seit dem letzten Update zeigen, nach 10 s Countdown
+#                             (Strg+C bricht ab) yay -Syu (offiziell + AUR) und dotfiles pakete
 #
-# Nie unbeaufsichtigt: das Update läuft nur nach "J" und mit sudo-Passwort.
+# Nach dem sudo-Passwort läuft alles ohne Rückfragen (Michels Wunsch 15.12.2026): yay beantwortet
+# Ja/Nein-Fragen mit der Vorgabe, baut AUR-Pakete sauber neu (wie "A") und zeigt keine Diffs.
+# Fragen mit Vorgabe "Nein" (z. B. Konfliktpaket entfernen) brechen das Update ab, mit Fehlermeldung.
 
 UPDATE_TAGE=${UPDATE_TAGE:-3}
 LOG=/var/log/pacman.log
@@ -51,7 +53,7 @@ for item in root.iter("item"):
 }
 
 run() {
-    local last days news answer kernel_vorher
+    local last days news i kernel_vorher
     last=$(letztes_update)
     days=$(tage_seit "$last")
     printf '\e[1;34m==> Systemupdate\e[0m\n'
@@ -68,16 +70,17 @@ run() {
     fi
 
     echo
-    read -rp "Jetzt aktualisieren? [J/n] " answer
-    if [[ ${answer:-j} =~ ^[Nn] ]]; then
-        echo "Übersprungen – nächste Anmeldung fragt wieder."
-        sleep 2
-        exit 0
-    fi
+    trap 'echo; echo "Abgebrochen – nächste Anmeldung fragt wieder."; sleep 2; exit 0' INT
+    for (( i = 10; i > 0; i-- )); do
+        printf '\r    Update startet in %2d s (Strg+C bricht ab) ' "$i"
+        sleep 1
+    done
+    trap - INT
+    echo
 
     kernel_vorher=$(uname -r)
     echo
-    yay -Syu
+    yay -Syu --noconfirm --sudoloop --answerclean All --answerdiff None --answeredit None
     local rc=$?
 
     if (( rc == 0 )) && command -v dotfiles >/dev/null; then
