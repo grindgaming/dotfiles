@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Systemupdate-Erinnerung (Autostart in custom.lua)
+# Systemupdate: Erinnerung beim Anmelden (Autostart in custom.lua) und Update-Knopf der
+# Statusleiste (ml4w/settings/installupdates.sh)
 #
 #   system-update.sh --check  beim Anmelden: liegt das letzte Systemupdate mindestens
 #                             UPDATE_TAGE (3) Tage zurück, öffnet sich ein Terminal mit --run
 #   system-update.sh --run    Arch-News seit dem letzten Update zeigen, nach 10 s Countdown
-#                             (Strg+C bricht ab) yay -Syu (offiziell + AUR) und dotfiles pakete
+#                             (Strg+C bricht ab) yay -Syu (offiziell + AUR), dotfiles pakete
+#                             und flatpak update
 #
 # Nach dem sudo-Passwort läuft alles ohne Rückfragen (Michels Wunsch 15.12.2026): yay beantwortet
 # Ja/Nein-Fragen mit der Vorgabe, baut AUR-Pakete sauber neu (wie "A") und zeigt keine Diffs.
@@ -88,6 +90,17 @@ run() {
         dotfiles pakete
     fi
 
+    # Unabhängig vom Ergebnis oben: Flatpaks hängen nicht an den Systempaketen
+    local rc_flatpak=0
+    if command -v flatpak >/dev/null; then
+        printf '\n\e[1;34m==> Flatpak-Updates\e[0m\n'
+        flatpak update -y --noninteractive || rc_flatpak=$?
+    fi
+
+    # Update-Zähler der Statusleiste neu laden (Quickshell bzw. Waybar)
+    qs ipc call updates refresh &>/dev/null || true
+    pkill -RTMIN+1 -x waybar || true
+
     echo
     if (( rc != 0 )); then
         printf '\e[1;31m==> Update nicht vollständig (Fehler %s).\e[0m Meldungen oben lesen.\n' "$rc"
@@ -98,6 +111,7 @@ run() {
     else
         printf '\e[1;32m==> Fertig.\e[0m\n'
     fi
+    (( rc_flatpak == 0 )) || printf '\e[1;31m==> Flatpak-Updates fehlgeschlagen (Fehler %s).\e[0m Meldungen oben lesen.\n' "$rc_flatpak"
     read -rp "Enter zum Schließen. "
 }
 

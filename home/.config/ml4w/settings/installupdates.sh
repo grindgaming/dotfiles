@@ -1,1 +1,1 @@
-$(cat ~/.config/ml4w/settings/terminal.sh) --class dotfiles-floating -e ~/.config/ml4w/scripts/ml4w-install-system-updates
+$(cat ~/.config/ml4w/settings/terminal.sh) --class dotfiles-floating --title Systemupdate -e ~/.config/hypr/scripts/system-update.sh --run
