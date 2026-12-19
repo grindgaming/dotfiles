@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kochbuch
+GenericName=Lokale KI-Modelle
+Comment=Passende KI-Modelle finden, laden und damit chatten
+TryExec=/home/michel/Projekte/kochbuch/start
+Exec=/home/michel/Projekte/kochbuch/start app
+Icon=/home/michel/Projekte/kochbuch/kochbuch/static/icon.svg
+Terminal=false
+Categories=Utility;
+Keywords=ki;ollama;modell;chat;llm;
