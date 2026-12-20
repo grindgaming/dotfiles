@@ -122,3 +122,23 @@ if transparenz_flag then
         },
     })
 end
+
+-- Touchpad an/aus mit Super + P (gegen versehentliche Klicks beim Spielen).
+-- Nach Neuanmeldung oder "hyprctl reload" ist das Touchpad immer wieder an.
+local touchpad_an = true
+function touchpad_umschalten()
+    local gefunden = false
+    for _, geraet in ipairs(hl.get_devices()) do
+        if geraet.name and geraet.name:lower():find("touchpad", 1, true) then
+            gefunden = true
+            hl.device({ name = geraet.name, enabled = not touchpad_an })
+        end
+    end
+    if not gefunden then
+        hl.exec_cmd("notify-send -t 2000 Touchpad 'Kein Touchpad gefunden'")
+        return
+    end
+    touchpad_an = not touchpad_an
+    hl.exec_cmd("notify-send -t 2000 Touchpad " .. (touchpad_an and "eingeschaltet" or "ausgeschaltet"))
+end
+hl.bind("SUPER + P", touchpad_umschalten, { description = "Touchpad an/aus" })
