@@ -4,6 +4,7 @@ NetworkManager.service
 bluetooth.service
 docker.service
 getty@.service
+ollama.service
 sddm.service
 systemd-network-generator.service
 systemd-networkd-resolve-hook.socket

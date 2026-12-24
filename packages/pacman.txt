@@ -62,6 +62,7 @@ nvtop
 nwg-displays
 nwg-look
 obsidian
+ollama
 otf-font-awesome
 pacman-contrib
 pavucontrol
