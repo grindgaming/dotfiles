@@ -11,13 +11,6 @@ ollama.service
 sddm.service
 snapper-cleanup.timer
 snapper-timeline.timer
-systemd-network-generator.service
-systemd-networkd-resolve-hook.socket
-systemd-networkd-varlink-metrics.socket
-systemd-networkd-varlink.socket
-systemd-networkd-wait-online.service
-systemd-networkd.service
-systemd-networkd.socket
 systemd-resolved-monitor.socket
 systemd-resolved-varlink.socket
 systemd-resolved.service

@@ -8,3 +8,4 @@ ssh-agent.socket
 syncthing.service
 wireplumber.service
 xdg-user-dirs.service
+yt-transkript.timer
