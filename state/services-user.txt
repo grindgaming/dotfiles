@@ -7,6 +7,8 @@ pipewire.service
 pipewire.socket
 ssh-agent.socket
 syncthing.service
+systemd-ptybrokerd.socket
+systemd-storage-fs.socket
 wireplumber.service
 xdg-user-dirs.service
 yt-transkript.timer

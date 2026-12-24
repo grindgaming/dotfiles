@@ -11,9 +11,15 @@ ollama.service
 sddm.service
 snapper-cleanup.timer
 snapper-timeline.timer
+systemd-factory-reset.socket
+systemd-pcrextend.socket
 systemd-resolved-monitor.socket
 systemd-resolved-varlink.socket
 systemd-resolved.service
+systemd-storage-block.socket
+systemd-storage-fs.socket
+systemd-sysext.socket
+systemd-sysupdate.socket
 systemd-timesyncd.service
 systemd-userdbd.socket
 tailscaled.service

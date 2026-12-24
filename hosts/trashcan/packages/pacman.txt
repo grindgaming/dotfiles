@@ -64,6 +64,7 @@ nwg-displays
 nwg-look
 obsidian
 ollama
+ollama-vulkan
 otf-font-awesome
 pacman-contrib
 pavucontrol
