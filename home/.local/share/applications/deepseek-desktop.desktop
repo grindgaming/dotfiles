@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DeepSeek
+Comment=DeepSeek Chat (inoffizieller Wrapper)
+Exec=/home/michel/.local/bin/deepseek-desktop
+Icon=/home/michel/.local/opt/deepseek-desktop/icon.png
+Categories=Network;
