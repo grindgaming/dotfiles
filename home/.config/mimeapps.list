@@ -5,6 +5,7 @@ application/x-zerosize=code-oss.desktop
 application/yaml=code-oss.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 text/plain=code-oss.desktop
+x-scheme-handler/devin=devin-desktop-url.desktop
 
 [Added Associations]
 text/x-python=code-oss.desktop;

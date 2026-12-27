@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Devin
+Exec=/home/michel/.local/opt/Devin/devin-desktop %F
+Icon=devin-desktop
+Categories=Development;IDE;
+StartupWMClass=Devin

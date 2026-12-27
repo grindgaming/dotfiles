@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Devin (URL-Handler)
+Exec=/home/michel/.local/opt/Devin/devin-desktop --open-url %U
+Icon=devin-desktop
+NoDisplay=true
+MimeType=x-scheme-handler/devin;
