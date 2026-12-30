@@ -1,6 +1,7 @@
 awww
 base
 base-devel
+blender
 blueman
 bluez-utils
 breeze
