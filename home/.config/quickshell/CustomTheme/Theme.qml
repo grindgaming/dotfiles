@@ -61,39 +61,34 @@ QtObject {
     property color tertiary_fixed: "#f9e0a6"
     property color tertiary_fixed_dim: "#dcc48c"
 
-    property var themeReader: Process {
-        id: reader
-        command: ["cat", Quickshell.env("HOME") + "/.config/ml4w/colors/colors.json"]
-        
-        // REQUIRED: Quickshell needs this to parse the binary stream into text
-        stdout: StdioCollector {
-            onStreamFinished: {
-                // "this.text" contains the full output of the cat command
-                var output = this.text.trim();
-                
-                if (output !== "") {
-                    try {
-                        var newColors = JSON.parse(output);
-                        for (var key in newColors) {
-                            if (root.hasOwnProperty(key) && key !== "objectName") {
-                                root[key] = newColors[key];
-                            }
-                        }
-                        console.log("Theme colors loaded successfully!");
-                    } catch (e) {
-                        console.log("Failed to parse theme JSON: " + e);
-                    }
+    // blockLoading: Farben stehen schon vor dem ersten Bild fest, auch wenn
+    // Quickshell die Konfiguration nach einer QML-Änderung selbst neu lädt
+    property var themeFile: FileView {
+        path: Quickshell.env("HOME") + "/.config/ml4w/colors/colors.json"
+        blockLoading: true
+    }
+
+    function applyColors(json) {
+        if (json.trim() === "") return;
+        try {
+            var newColors = JSON.parse(json);
+            for (var key in newColors) {
+                if (root.hasOwnProperty(key) && key !== "objectName") {
+                    root[key] = newColors[key];
                 }
             }
+            console.log("Theme colors loaded successfully!");
+        } catch (e) {
+            console.log("Failed to parse theme JSON: " + e);
         }
     }
 
+    // Aufruf von außen nach einem Farbwechsel (qs ipc call theme-manager reload)
     function reloadTheme() {
-        // Toggle false then true to guarantee Quickshell restarts the cat process
-        reader.running = false;
-        reader.running = true;
+        themeFile.reload();
+        themeFile.waitForJob();
+        applyColors(themeFile.text());
     }
 
-    // Load the JSON colors automatically when Quickshell starts
-    // Component.onCompleted: reloadTheme()
+    Component.onCompleted: applyColors(themeFile.text())
 }
