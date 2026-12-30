@@ -1,3 +1,5 @@
+android-tools
+android-udev
 awww
 base
 base-devel
@@ -26,6 +28,7 @@ fzf
 git
 gnome-text-editor
 gnome-themes-extra
+godot
 grim
 grub
 gum
@@ -42,6 +45,7 @@ hyprshutdown
 hyprsunset
 imagemagick
 inotify-tools
+jdk17-openjdk
 jq
 kitty
 libvncserver
