@@ -509,6 +509,98 @@ PanelWindow {
                                 }
                             }
                         }
+
+                        // TERMINAL FONT SIZE SLIDER (kitty, je Rechner; siehe hypr/scripts/terminal-schrift.sh)
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 15
+
+                            Image {
+                                source: "../shared/icons/terminal.svg"
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.preferredWidth: 20
+                                Layout.preferredHeight: 20
+                                sourceSize.width: 20
+                                sourceSize.height: 20
+                                fillMode: Image.PreserveAspectFit
+                                layer.enabled: true
+                                layer.effect: MultiEffect {
+                                    colorization: 1.0
+                                    colorizationColor: Theme.primary
+                                }
+                            }
+
+                            Slider {
+                                id: terminalFontSlider
+                                readonly property string script: Quickshell.env("HOME") + "/.config/hypr/scripts/terminal-schrift.sh"
+                                Layout.fillWidth: true
+                                from: 8
+                                to: 24
+                                stepSize: 1
+                                snapMode: Slider.SnapAlways
+                                value: 12
+
+                                Process {
+                                    command: [terminalFontSlider.script]
+                                    running: root.isOpen
+                                    stdout: StdioCollector {
+                                        onStreamFinished: {
+                                            let val = parseInt(this.text.trim())
+                                            if (!isNaN(val)) terminalFontSlider.value = val;
+                                        }
+                                    }
+                                }
+
+                                // Erst setzen, wenn der Regler kurz ruht: kitty lädt jedes Mal die ganze Konfiguration neu
+                                Timer {
+                                    id: terminalFontTimer
+                                    interval: 150
+                                    onTriggered: Quickshell.execDetached([terminalFontSlider.script, String(Math.round(terminalFontSlider.value))])
+                                }
+
+                                onMoved: terminalFontTimer.restart()
+
+                                background: Rectangle {
+                                    x: terminalFontSlider.leftPadding
+                                    y: terminalFontSlider.topPadding + terminalFontSlider.availableHeight / 2 - height / 2
+                                    implicitWidth: 200
+                                    implicitHeight: 6
+                                    width: terminalFontSlider.availableWidth
+                                    height: implicitHeight
+                                    radius: 3
+                                    color: Theme.background
+                                    border.color: Theme.primary
+                                    border.width: 1
+
+                                    Rectangle {
+                                        width: terminalFontSlider.visualPosition * parent.width
+                                        height: parent.height
+                                        color: Theme.primary
+                                        radius: 3
+                                    }
+                                }
+
+                                handle: Rectangle {
+                                    x: terminalFontSlider.leftPadding + terminalFontSlider.visualPosition * (terminalFontSlider.availableWidth - width)
+                                    y: terminalFontSlider.topPadding + terminalFontSlider.availableHeight / 2 - height / 2
+                                    implicitWidth: 16
+                                    implicitHeight: 16
+                                    radius: 8
+                                    color: terminalFontSlider.pressed ? Theme.background : Theme.primary
+                                    border.color: Theme.primary
+                                    border.width: 1
+                                }
+                            }
+
+                            Text {
+                                Layout.preferredWidth: 20
+                                text: Math.round(terminalFontSlider.value)
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 14
+                                color: Theme.primary
+                                horizontalAlignment: Text.AlignRight
+                            }
+                        }
                     }
 
                     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.primary; opacity: 0.3; Layout.topMargin: 5; Layout.bottomMargin: 5 }
